@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>عيادة الأطراف الصناعية - لوحة متابعة مركز الاتصال</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+
+    <header class="header-card">
+      <div class="header-title">
+        <span class="logo-icon"><i class="fa-solid fa-crutch"></i></span>
+        <div>
+          <h1>عيادة الأطراف الصناعية - فرع <span id="branchName">الدقي</span></h1>
+          <p id="fileInfo">متابعة مكالمات مركز الاتصال وأداء الأخصائيات</p>
+        </div>
+      </div>
+      <div class="file-upload-wrapper">
+        <select id="branchSelect" class="branch-select" aria-label="الفرع"><option>الدقي</option><option>النزهة</option><option>شبرا</option></select>
+        <input type="file" id="excelFileInput" accept=".xlsx,.xls" hidden />
+        <button id="uploadBtn" class="btn btn-primary" type="button">
+          <i class="fa-solid fa-file-excel"></i> اختيار ملف إكسيل
+        </button>
+      </div>
+    </header>
+
+    <div id="dropZone" class="drop-zone" tabindex="0" role="button">
+      <i class="fa-solid fa-cloud-arrow-up drop-icon"></i>
+      <p>اسحب ملف الإكسيل هنا أو اضغط للاختيار من جهازك</p>
+      <span class="file-hint">يدعم صيغ (.xlsx, .xls)</span>
+      <p id="errorMsg" class="error-msg" hidden></p>
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon blue"><i class="fa-solid fa-phone-volume"></i></div>
+        <div class="kpi-data"><h3>إجمالي المكالمات</h3><span id="kpiTotal">0</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon green"><i class="fa-solid fa-circle-check"></i></div>
+        <div class="kpi-data"><h3>تم التنفيذ / Done</h3><span id="kpiDone">0</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon orange"><i class="fa-solid fa-clock-rotate-left"></i></div>
+        <div class="kpi-data"><h3>المتابعة والوعود</h3><span id="kpiFollowup">0</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon red"><i class="fa-solid fa-phone-slash"></i></div>
+        <div class="kpi-data"><h3>لم يتم الرد / مغلق</h3><span id="kpiNoAnswer">0</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon gray"><i class="fa-solid fa-circle-question"></i></div>
+        <div class="kpi-data"><h3>حالات أخرى</h3><span id="kpiOther">0</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon teal"><i class="fa-solid fa-percent"></i></div>
+        <div class="kpi-data"><h3>نسبة التنفيذ</h3><span id="kpiRate">0%</span></div>
+      </div>
+    </section>
+
+    <section class="top-product" id="topProduct" aria-live="polite">
+      <div class="tp-icon"><i class="fa-solid fa-box-open"></i></div>
+      <div class="tp-main">
+        <small id="tpLabel">أكثر منتج طُلب</small>
+        <h2 id="tpName">-</h2>
+        <p id="tpCount">ارفع ملف الشهر لعرض النتيجة.</p>
+      </div>
+      <ol id="tpOthers" class="tp-others"></ol>
+    </section>
+
+    <!-- تنبيهات عاجلة -->
+    <section class="alerts-card" aria-live="polite">
+      <div class="section-head">
+        <h2><i class="fa-solid fa-triangle-exclamation"></i> تنبيهات عاجلة: مرضى بانتظار المتابعة</h2>
+        <div class="head-actions"><button id="exportAlerts" class="btn btn-ghost" type="button"><i class="fa-solid fa-file-export"></i> تصدير القائمة</button><span class="count-pill danger" id="alertsCount">0</span></div>
+      </div>
+      <p class="section-sub">مرضى حالتهم «متابعة» أو «وعد بالدفع (Promise to Pay)» ولم تُسجَّل لهم متابعة ثانية (Feedback 2). الأقدم أولاً.</p>
+      <div id="alertsList" class="alerts-grid"></div>
+    </section>
+
+    <!-- ترتيب الأخصائيات -->
+    <section class="table-card">
+      <div class="section-head">
+        <h2><i class="fa-solid fa-trophy"></i> ترتيب الأخصائيات وأداؤهن</h2>
+      </div>
+      <p class="section-sub">الترتيب حسب عدد العمليات الناجحة (Done)، وعند التساوي بنسبة النجاح ثم بإجمالي العمليات.</p>
+      <div id="podium" class="podium"></div>
+      <div id="specialistCards" class="spec-grid"></div>
+    </section>
+
+    <section class="charts-grid">
+      <div class="chart-card">
+        <h2><i class="fa-solid fa-chart-pie"></i> توزيع حالات المكالمات</h2>
+        <div class="chart-wrapper"><canvas id="statusChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h2><i class="fa-solid fa-chart-column"></i> العمليات والناجح لكل أخصائية</h2>
+        <div class="chart-wrapper"><canvas id="specialistChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h2><i class="fa-solid fa-box-open"></i> الأكثر طلباً للمنتجات</h2>
+        <div class="chart-wrapper"><canvas id="productsChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h2><i class="fa-solid fa-location-dot"></i> التوزيع الجغرافي</h2>
+        <div class="chart-wrapper"><canvas id="locationChart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="table-card">
+      <div class="table-header">
+        <h2><i class="fa-solid fa-list-check"></i> سجل المكالمات التفصيلي</h2>
+        <div class="table-filters">
+          <input type="text" id="searchInput" placeholder="ابحث بالاسم، الهاتف، أو الأخصائية..." />
+          <select id="statusFilter"><option value="ALL">جميع الحالات</option></select>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ</th><th>اسم المريض</th><th>رقم الهاتف</th><th>المنتج</th><th>المكان</th>
+              <th>الأخصائية (1)</th><th>الحالة (1)</th><th>الأخصائية (2)</th><th>الحالة (2)</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <span id="tableCount"></span>
+        <button id="moreBtn" class="btn btn-ghost" type="button" hidden>عرض المزيد</button>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
